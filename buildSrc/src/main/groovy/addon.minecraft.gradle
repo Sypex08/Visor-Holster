@@ -55,6 +55,16 @@ tasks.withType(JavaCompile).configureEach {
 
 // ---- Dependencies -------------------------------------------------------------------------
 repositories {
+    // Mojang supplies Minecraft artifacts and the native variants used by the launcher.
+    named("Mojang") {
+        content {
+            includeGroupAndSubgroups("com.mojang")
+            includeGroup("net.minecraft")
+            includeGroup("ca.weblite")
+            includeGroupAndSubgroups("org.lwjgl")
+        }
+    }
+
     maven { name = "Forge"; url = "https://maven.minecraftforge.net/" }
     maven { name = "NeoForge"; url = "https://maven.neoforged.net/releases/" }
     maven { name = "Fabric"; url = "https://maven.fabricmc.net/" }

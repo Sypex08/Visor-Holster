@@ -199,25 +199,36 @@ public class HolsterManager {
         }
 
         if (heldStack.isEmpty()) {
-            ItemStack stackFromHolster = state.slots[holsterSlot].take();
 
-            if (!stackFromHolster.isEmpty()) {
-                player.setItemInHand(hand, stackFromHolster);
+            HolsterSlot slot = state.slots[holsterSlot];
+            ItemStack stored = slot.getStack();
 
-                data.markChanged();
-
-                player.level().playSound(
-                        null,
-                        player.getX(),
-                        player.getY(),
-                        player.getZ(),
-                        SoundEvents.HORSE_SADDLE,
-                        SoundSource.PLAYERS,
-                        0.6F,
-                        1.8F
-                );
-
+            if (stored.isEmpty()){
+                return;
             }
+
+
+            player.setItemInHand(hand, stored.copy());
+
+            if (!ItemStack.matches(stored, player.getItemInHand(hand))){
+                return;
+            }
+
+            slot.take();
+
+            data.markChanged();
+
+            player.level().playSound(
+                    null,
+                    player.getX(),
+                    player.getY(),
+                    player.getZ(),
+                    SoundEvents.HORSE_SADDLE,
+                    SoundSource.PLAYERS,
+                    0.6F,
+                    1.8F
+            );
+
         }
     }
 }
