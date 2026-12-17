@@ -6,8 +6,6 @@ import org.vmstudio.visor.api.client.player.VRLocalPlayer;
 
 public class HolsterInteractionCheck {
 
-    private static final double INTERACTION_RADIUS = 0.125;
-
     public static int getTouching(
             Vec3 handWorldPos,
             Vec3 bodyOrigin,
@@ -19,7 +17,7 @@ public class HolsterInteractionCheck {
                 bodyOrigin,
                 yaw,
                 vrPlayer,
-                INTERACTION_RADIUS
+                HolsterClientSettings.getHolsterRadius()
         );
     }
 

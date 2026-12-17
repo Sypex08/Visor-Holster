@@ -3,177 +3,209 @@ package dev.sypex08.visorholster.core.client.gui;
 import dev.sypex08.visorholster.core.client.gui.widgets.IntSlider;
 import dev.sypex08.visorholster.core.client.settings.HolsterClientSettings;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.StringWidget;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import org.vmstudio.visor.api.compatibility.mcversion.McVersionClientUtils;
 
+import java.util.function.IntConsumer;
+import java.util.function.IntFunction;
+
 public class HolsterSettingsScreen extends Screen {
 
+    private static final String SETTINGS_KEY = "visor_holster.settings.";
+    private static final int MENU_WIDTH = 300;
+    private static final int BUTTON_HEIGHT = 20;
+    private static final int COLUMN_GAP = 6;
+    private static final int ROW_STEP = 24;
+    private static final int TITLE_SPACE = 20;
+    private static final int FOOTER_SPACE = 6;
+
     private final Screen parent;
+    private boolean appearanceOpen;
 
     public HolsterSettingsScreen(Screen parent) {
-        super(Component.translatable("visor_holster.settings.title"));
+        super(label("title"));
 
         this.parent = parent;
     }
 
     @Override
     protected void init() {
-        int widgetWidth = Math.min(220, this.width - 40);
-        int left = (this.width - widgetWidth) / 2;
-        int rowHeight = 24;
-        int top = Math.max(20, this.height / 2 - 90);
+        int menuWidth = Math.min(MENU_WIDTH, this.width - 16);
+        int columnWidth = (menuWidth - COLUMN_GAP) / 2;
+        int left = (this.width - menuWidth) / 2;
+        int right = left + columnWidth + COLUMN_GAP;
 
-        addRenderableWidget(new IntSlider(
-                left, top -rowHeight, widgetWidth, 20,
+        int settingsRows = appearanceOpen ? 3 : 4;
+        int menuHeight = TITLE_SPACE + settingsRows * ROW_STEP + FOOTER_SPACE + BUTTON_HEIGHT;
+        int top = Math.max(4, (this.height - menuHeight) / 2);
+        int firstRow = top + TITLE_SPACE;
+
+        Component heading = appearanceOpen ? label("appearance_title") : title;
+        addRenderableOnly(new StringWidget(left, top, menuWidth, 12, heading, this.font));
+
+        if (appearanceOpen) {
+            addAppearanceSettings(left, right, firstRow, columnWidth);
+        } else {
+            addHolsterSettings(left, right, firstRow, columnWidth);
+        }
+
+        Component closeText = appearanceOpen ? CommonComponents.GUI_BACK : CommonComponents.GUI_DONE;
+        int footerY = firstRow + settingsRows * ROW_STEP + FOOTER_SPACE;
+        int closeX = (this.width - columnWidth) / 2;
+        addButton(closeText, closeX, footerY, columnWidth, button -> onClose());
+    }
+
+    private void addHolsterSettings(int left, int right, int firstRow, int columnWidth) {
+        addButton(enabledMessage(), left, firstRow, columnWidth, button -> {
+            HolsterClientSettings.setEnabled(!HolsterClientSettings.isEnabled());
+            button.setMessage(enabledMessage());
+        });
+
+        addButton(holsterCountMessage(), right, firstRow, columnWidth, button -> {
+            int count = HolsterClientSettings.getHolsterCount();
+            int maxCount = HolsterClientSettings.getHolsterPositionCount();
+            int nextCount = count < maxCount ? count + 1 : 1;
+
+            HolsterClientSettings.setHolsterCount(nextCount);
+            button.setMessage(holsterCountMessage());
+        });
+
+        int secondRow = firstRow + ROW_STEP;
+        addSlider(
+                left, secondRow, columnWidth,
                 -100, 100, (int) HolsterClientSettings.getHeight(),
-                "Height: ", HolsterClientSettings::setHeight
-        ));
+                value -> label("height", value),
+                HolsterClientSettings::setHeight
+        );
 
-        addRenderableWidget(Button.builder(
-                        holsterAmountMessage(),
-                        button -> {
-                            if (HolsterClientSettings.getHolsterCount() < 4){
-                                HolsterClientSettings.setHolsterCount(HolsterClientSettings.getHolsterCount() + 1);
-                            }
-                            else if(HolsterClientSettings.getHolsterCount() == 4){
-                                HolsterClientSettings.setHolsterCount(1);
-                            }
-                            button.setMessage(holsterAmountMessage());
-                        }
-                )
-                .bounds(left, top - (rowHeight * 2), widgetWidth, 20)
-                .build());
+        Button editModeButton = addButton(editModeMessage(), right, secondRow, columnWidth, button -> {
+            HolsterClientSettings.setEditMode(!HolsterClientSettings.isEditMode());
+            button.setMessage(editModeMessage());
+        });
+        editModeButton.setTooltip(Tooltip.create(label("edit_mode_hint")));
 
-        addRenderableWidget(new IntSlider(
-                left, top, widgetWidth, 20,
+        int thirdRow = secondRow + ROW_STEP;
+
+        addSlider(
+                left, thirdRow, columnWidth,
+                HolsterClientSettings.MIN_HOLSTER_SIZE,
+                HolsterClientSettings.MAX_HOLSTER_SIZE,
+                HolsterClientSettings.getHolsterSize(),
+                value -> label("size", value),
+                HolsterClientSettings::setHolsterSize
+        );
+
+        int fourthRow = thirdRow + ROW_STEP;
+
+        addButton(label("reset_positions"), left, fourthRow, columnWidth, button -> {
+            HolsterClientSettings.resetHolsterPositions();
+            HolsterClientSettings.save();
+        });
+
+        addButton(label("appearance"), right, fourthRow, columnWidth, button -> {
+            appearanceOpen = true;
+            rebuildWidgets();
+        });
+
+    }
+
+    private void addAppearanceSettings(int left, int right, int firstRow, int columnWidth) {
+        addSlider(
+                left, firstRow, columnWidth,
                 0, 255, HolsterClientSettings.getRed(),
-                "R: ", HolsterClientSettings::setRed
-        ));
+                value -> label("red", value),
+                HolsterClientSettings::setRed
+        );
 
-        addRenderableWidget(new IntSlider(
-                left, top + rowHeight, widgetWidth, 20,
+        addSlider(
+                right, firstRow, columnWidth,
                 0, 255, HolsterClientSettings.getGreen(),
-                "G: ", HolsterClientSettings::setGreen
-        ));
+                value -> label("green", value),
+                HolsterClientSettings::setGreen
+        );
 
-        addRenderableWidget(new IntSlider(
-                left, top + rowHeight * 2, widgetWidth, 20,
+        int secondRow = firstRow + ROW_STEP;
+        addSlider(
+                left, secondRow, columnWidth,
                 0, 255, HolsterClientSettings.getBlue(),
-                "B: ", HolsterClientSettings::setBlue
-        ));
+                value -> label("blue", value),
+                HolsterClientSettings::setBlue
+        );
 
-        addRenderableWidget(new IntSlider(
-                left, top + rowHeight * 3, widgetWidth, 20,
+        addSlider(
+                right, secondRow, columnWidth,
                 0, 255, HolsterClientSettings.getAlpha(),
-                "A: ", HolsterClientSettings::setAlpha
+                value -> label("opacity", Math.round(value * 100f / 255)),
+                HolsterClientSettings::setAlpha
+        );
+
+        int thirdRow = secondRow + ROW_STEP;
+        addButton(previewMessage(), left, thirdRow, columnWidth, button -> {
+            HolsterClientSettings.setPreview(!HolsterClientSettings.isPreview());
+        });
+
+        addButton(label("reset_colors"), right, thirdRow, columnWidth, button -> {
+            HolsterClientSettings.resetColors();
+            rebuildWidgets();
+        });
+    }
+
+    private Button addButton(Component message, int x, int y, int width, Button.OnPress onPress) {
+        return addRenderableWidget(Button.builder(message, onPress)
+                .bounds(x, y, width, BUTTON_HEIGHT)
+                .build());
+    }
+
+    private void addSlider(
+            int x,
+            int y,
+            int width,
+            int min,
+            int max,
+            int value,
+            IntFunction<Component> message,
+            IntConsumer setter
+    ) {
+        addRenderableWidget(new IntSlider(
+                x, y, width, BUTTON_HEIGHT,
+                min, max, value,
+                message, setter
         ));
+    }
 
-        final Button previewButton = Button.builder(
-                        previewMessage(),
-                        button -> {
-                            HolsterClientSettings.setPreview(
-                                    !HolsterClientSettings.isPreview()
-                            );
-                            button.setMessage(previewMessage());
-                        }
-                )
-                .bounds(left, top + rowHeight * 4 + 12, widgetWidth, 20)
-                .build();
-        addRenderableWidget(previewButton);
+    private static Component label(String key, Object... args) {
+        return Component.translatable(SETTINGS_KEY + key, args);
+    }
 
-        addRenderableWidget(Button.builder(
-                        Component.translatable("visor_holster.settings.reset_colors"),
-                        button -> {
-                            HolsterClientSettings.resetColors();
-                            rebuildWidgets();
-                        }
-                )
-                .bounds(left, top + rowHeight * 5 + 16, widgetWidth, 20)
-                .build());
+    private static Component enabledMessage() {
+        return label(HolsterClientSettings.isEnabled() ? "enabled" : "disabled");
+    }
 
-        addRenderableWidget(Button.builder(
-                        editModeMessage(),
-                        button -> {
-                            HolsterClientSettings.setEditMode(
-                                    !HolsterClientSettings.isEditMode()
-                            );
-                            button.setMessage(editModeMessage());
-                        }
-                )
-                .bounds(left, top + rowHeight * 6 + 16, widgetWidth, 20)
-                .build());
-
-        addRenderableWidget(Button.builder(
-                        Component.translatable("visor_holster.settings.reset_positions"),
-                        button -> {
-                            HolsterClientSettings.resetHolsterPositions();
-                            HolsterClientSettings.save();
-                        }
-                )
-                .bounds(left, top + rowHeight * 7 + 16, widgetWidth, 20)
-                .build());
-
-        addRenderableWidget(Button.builder(
-                    enabledMessage(),
-                    button -> {
-                        HolsterClientSettings.setEnabled(
-                                !HolsterClientSettings.isEnabled()
-                        );
-                        button.setMessage(enabledMessage());
-                    }
-        )
-                        .bounds(left, top - (rowHeight * 3), widgetWidth, 20)
-                        .build());
+    private static Component holsterCountMessage() {
+        return label("holster_count", HolsterClientSettings.getHolsterCount());
     }
 
     private static Component editModeMessage() {
-        return Component.translatable(
-                HolsterClientSettings.isEditMode()
-                        ? "visor_holster.settings.edit_mode_on"
-                        : "visor_holster.settings.edit_mode_off"
-        );
-    }
-
-    private static Component enabledMessage(){
-        return Component.translatable(
-                HolsterClientSettings.isEnabled()
-                ? "visor_holster.settings.enabled"
-                : "visor_holster.settings.disabled"
-        );
-    }
-
-    private static Component holsterAmountMessage(){
-
-            switch (HolsterClientSettings.getHolsterCount()){
-                case 1:
-                    return Component.translatable("visor_holster.settings.holsteramount-1");
-
-                case 2:
-                    return Component.translatable("visor_holster.settings.holsteramount-2");
-
-                case 3:
-                    return Component.translatable("visor_holster.settings.holsteramount-3");
-
-                case 4:
-                    return Component.translatable("visor_holster.settings.holsteramount-4");
-
-            }
-
-            return null;
-
+        return label(HolsterClientSettings.isEditMode() ? "edit_mode_on" : "edit_mode_off");
     }
 
     private static Component previewMessage() {
-        return Component.translatable(
-                HolsterClientSettings.isPreview() ? "visor_holster.settings.preview_on" : "visor_holster.settings.preview_off"
-        );
+        return label(HolsterClientSettings.isPreview() ? "preview_on" : "preview_off");
     }
 
     @Override
     public void onClose() {
+        if (appearanceOpen) {
+            appearanceOpen = false;
+            rebuildWidgets();
+            return;
+        }
+
         McVersionClientUtils.setScreen(parent);
         HolsterClientSettings.save();
-
     }
 }

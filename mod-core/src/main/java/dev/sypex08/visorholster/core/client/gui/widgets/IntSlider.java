@@ -5,12 +5,13 @@ import net.minecraft.network.chat.Component;
 
 import java.util.Objects;
 import java.util.function.IntConsumer;
+import java.util.function.IntFunction;
 
 public class IntSlider extends AbstractSliderButton {
 
     private final int min;
     private final int max;
-    private final String valueName;
+    private final IntFunction<Component> messageFormatter;
     private final IntConsumer valueSetter;
 
     public IntSlider(
@@ -21,7 +22,7 @@ public class IntSlider extends AbstractSliderButton {
             int min,
             int max,
             int initialValue,
-            String valueName,
+            IntFunction<Component> messageFormatter,
             IntConsumer valueSetter
     ) {
         super(
@@ -35,7 +36,7 @@ public class IntSlider extends AbstractSliderButton {
 
         this.min = min;
         this.max = max;
-        this.valueName = Objects.requireNonNull(valueName, "valueName");
+        this.messageFormatter = Objects.requireNonNull(messageFormatter, "messageFormatter");
         this.valueSetter = Objects.requireNonNull(valueSetter, "valueSetter");
 
         updateMessage();
@@ -56,11 +57,10 @@ public class IntSlider extends AbstractSliderButton {
 
     @Override
     protected void updateMessage() {
-        setMessage(
-                Component.literal(
-                        valueName + getIntegerValue()
-                )
-        );
+        int selectedValue = getIntegerValue();
+        Component message = messageFormatter.apply(selectedValue);
+
+        setMessage(message);
     }
 
     @Override

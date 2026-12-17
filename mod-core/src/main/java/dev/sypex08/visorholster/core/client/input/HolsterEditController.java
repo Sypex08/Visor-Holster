@@ -13,7 +13,7 @@ import org.vmstudio.visor.api.common.HandType;
 
 public final class HolsterEditController {
 
-    private static final double GRAB_RADIUS = 0.22;
+    private static final double GRAB_RADIUS_MULTIPLIER = 2.0;
 
     private final boolean[] wasPressed = new boolean[HandType.values().length];
     private int draggingSlot = -1;
@@ -99,7 +99,7 @@ public final class HolsterEditController {
                 bodyOrigin,
                 holsterYaw,
                 vrPlayer,
-                GRAB_RADIUS
+                GRAB_RADIUS_MULTIPLIER * HolsterClientSettings.getHolsterRadius()
         );
         if (slot < 0) {
             return;

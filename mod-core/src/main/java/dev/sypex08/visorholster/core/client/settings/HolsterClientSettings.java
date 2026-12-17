@@ -14,6 +14,11 @@ import java.nio.file.Path;
 
 public final class HolsterClientSettings {
 
+    public static final int MIN_HOLSTER_SIZE = 25;
+    public static final int MAX_HOLSTER_SIZE = 100;
+    private static final int DEFAULT_HOLSTER_SIZE = 50;
+    private static final float DEFAULT_HOLSTER_RADIUS = 0.125f;
+
     private static final int MIN_COLOR_VALUE = 0;
     private static final int MAX_COLOR_VALUE = 255;
 
@@ -31,6 +36,7 @@ public final class HolsterClientSettings {
     private static final int minHeight = -100;
 
     private static int holsterCount = 4;
+    private static int holsterSize = DEFAULT_HOLSTER_SIZE;
 
 
     private static int red = DEFAULT_RED;
@@ -72,6 +78,7 @@ public final class HolsterClientSettings {
             setEnabled(getBoolean(json, "enabled", true));
 
             setHeight(getInt(json, "height", 0));
+            setHolsterSize(getInt(json, "holsterSize", DEFAULT_HOLSTER_SIZE));
             resetHolsterPositions();
             loadHolsterPositions(json);
 
@@ -93,6 +100,7 @@ public final class HolsterClientSettings {
         json.addProperty("preview", preview);
         json.addProperty("enabled", enabled);
         json.addProperty("height", height);
+        json.addProperty("holsterSize", holsterSize);
         JsonArray positionArray = new JsonArray();
         for (HolsterPosition position : holsterPositions) {
             JsonObject positionJson = new JsonObject();
@@ -220,8 +228,6 @@ public final class HolsterClientSettings {
         );
     }
 
-
-
     public static boolean isEditMode() {
         return editMode;
     }
@@ -250,7 +256,19 @@ public final class HolsterClientSettings {
         height = value;
     }
 
+    public static void setHolsterSize(int value) {
+        holsterSize = Math.max(MIN_HOLSTER_SIZE, Math.min(MAX_HOLSTER_SIZE, value));
+    }
+
     public static float getHeight(){return height;}
+
+    public static int getHolsterSize() {
+        return holsterSize;
+    }
+
+    public static float getHolsterRadius() {
+        return DEFAULT_HOLSTER_RADIUS * holsterSize / DEFAULT_HOLSTER_SIZE;
+    }
 
     public static boolean isPreview(){
         return preview;

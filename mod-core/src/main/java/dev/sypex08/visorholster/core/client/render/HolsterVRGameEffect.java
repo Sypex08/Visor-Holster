@@ -1,6 +1,7 @@
 package dev.sypex08.visorholster.core.client.render;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import dev.sypex08.visorholster.core.client.gui.HolsterSettingsScreen;
 import dev.sypex08.visorholster.core.client.input.HolsterEditController;
 import dev.sypex08.visorholster.core.client.settings.HolsterClientSettings;
 import dev.sypex08.visorholster.core.common.holster.HolsterInteractionCheck;
@@ -9,6 +10,7 @@ import dev.sypex08.visorholster.core.common.network.HolsterChannel;
 import dev.sypex08.visorholster.core.common.network.HolsterInteractionPayload;
 import dev.sypex08.visorholster.core.common.network.HolsterSyncRequestPayload;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.PauseScreen;
 
 
 //? if >=26.1.2{
@@ -222,7 +224,7 @@ public class HolsterVRGameEffect extends org.vmstudio.visor.api.client.render.de
 
             try {
 
-                if (minecraft.isPaused() && !HolsterClientSettings.isPreview()){
+                if (McVersionClientUtils.screen() instanceof HolsterSettingsScreen && !HolsterClientSettings.isPreview()) {
                     return;
                 }
 

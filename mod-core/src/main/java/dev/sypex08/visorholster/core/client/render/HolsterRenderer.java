@@ -106,7 +106,8 @@ public class HolsterRenderer {
 
             //?}
 
-            poseStack.scale(0.25f, 0.25f, 0.25f);
+            float itemScale = 2f * HolsterClientSettings.getHolsterRadius();
+            poseStack.scale(itemScale, itemScale, itemScale);
 
             ItemStack stack = state.slots[holsterSlot].getStack();
 
@@ -169,6 +170,8 @@ public class HolsterRenderer {
             return;
         }
 
+        float radius = HolsterClientSettings.getHolsterRadius();
+
         //? if >=1.21.9 {
         /*SubmitNodeCollector nodeCollector = McFeatureRenderer.collector();
         nodeCollector.submitCustomGeometry(
@@ -177,7 +180,7 @@ public class HolsterRenderer {
                 (pose, consumer) -> renderSphere(
                         pose,
                         consumer,
-                        0.125f,
+                        radius,
                         12,
                         24
                 )
@@ -187,7 +190,7 @@ public class HolsterRenderer {
         renderSphere(
                 poseStack.last(),
                 consumer,
-                0.125f,
+                radius,
                 12,
                 24
         );

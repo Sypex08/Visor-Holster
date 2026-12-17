@@ -1,19 +1,21 @@
 {
-  "visor_holster.settings.title": "VisorHolster Settings",
-  "visor_holster.settings.preview_on": "Preview: On",
-  "visor_holster.settings.preview_off": "Preview: Off",
-  "visor_holster.settings.reset_colors": "Reset Colors",
-  "visor_holster.settings.edit_mode_on": "Edit Mode: On (hold Right Click)",
+  "visor_holster.settings.title": "Visor Holster",
+  "visor_holster.settings.enabled": "Holsters: On",
+  "visor_holster.settings.disabled": "Holsters: Off",
+  "visor_holster.settings.holster_count": "Holster count: %s",
+  "visor_holster.settings.height": "Height: %s",
+  "visor_holster.settings.edit_mode_on": "Edit Mode: On",
   "visor_holster.settings.edit_mode_off": "Edit Mode: Off",
-  "visor_holster.settings.reset_positions": "Reset Holster Positions",
-  "visor_holster.settings.enabled": "Holster: Enabled",
-  "visor_holster.settings.disabled": "Holster: Disabled",
-  "visor_holster.settings.holsteramount-1": "Holster amount: 1",
-  "visor_holster.settings.holsteramount-2": "Holster amount: 2",
-  "visor_holster.settings.holsteramount-3": "Holster amount: 3",
-  "visor_holster.settings.holsteramount-4": "Holster amount: 4"
-
-
-
-
+  "visor_holster.settings.edit_mode_hint": "Hold right click in VR to move a holster.",
+  "visor_holster.settings.reset_positions": "Reset Positions",
+  "visor_holster.settings.appearance": "Appearance…",
+  "visor_holster.settings.appearance_title": "Holster Appearance",
+  "visor_holster.settings.red": "Red: %s",
+  "visor_holster.settings.green": "Green: %s",
+  "visor_holster.settings.blue": "Blue: %s",
+  "visor_holster.settings.opacity": "Opacity: %s%%",
+  "visor_holster.settings.preview_on": "VR Preview: On",
+  "visor_holster.settings.preview_off": "VR Preview: Off",
+  "visor_holster.settings.reset_colors": "Reset Colors",
+  "visor_holster.settings.size": "Size: %s"
 }
