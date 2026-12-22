@@ -46,6 +46,7 @@ public final class HolsterClientSettings {
 
     private static boolean preview = false;
     private static boolean editMode = false;
+    private static boolean buttonInteractMode = true;
 
     private HolsterClientSettings(){
     }
@@ -77,6 +78,9 @@ public final class HolsterClientSettings {
             setPreview(getBoolean(json, "preview", false));
             setEnabled(getBoolean(json, "enabled", true));
 
+            setHolsterCount(getInt(json, "holsterCount", 4));
+            setButtonInteractMode(getBoolean(json, "buttonInteractionMode", true));
+
             setHeight(getInt(json, "height", 0));
             setHolsterSize(getInt(json, "holsterSize", DEFAULT_HOLSTER_SIZE));
             resetHolsterPositions();
@@ -101,6 +105,8 @@ public final class HolsterClientSettings {
         json.addProperty("enabled", enabled);
         json.addProperty("height", height);
         json.addProperty("holsterSize", holsterSize);
+        json.addProperty("holsterCount", holsterCount);
+        json.addProperty("buttonInteractionMode", buttonInteractMode);
         JsonArray positionArray = new JsonArray();
         for (HolsterPosition position : holsterPositions) {
             JsonObject positionJson = new JsonObject();
@@ -204,8 +210,8 @@ public final class HolsterClientSettings {
         return holsterCount;
     }
 
-    public static void setHolsterCount(int value){
-        holsterCount = value;
+    public static void setHolsterCount(int value) {
+        holsterCount = Math.max(1, Math.min(getHolsterPositionCount(), value));
     }
 
     public static int getHolsterPositionCount() {
@@ -235,6 +241,10 @@ public final class HolsterClientSettings {
     public static void setEditMode(boolean value) {
         editMode = value;
     }
+
+    public static boolean isButtonInteractMode(){return buttonInteractMode;}
+
+    public static void setButtonInteractMode(boolean value){ buttonInteractMode = value;}
 
     public static boolean isEnabled(){
         return enabled;

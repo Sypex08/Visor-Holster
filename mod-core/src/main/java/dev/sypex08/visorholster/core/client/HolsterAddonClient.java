@@ -1,7 +1,8 @@
 package dev.sypex08.visorholster.core.client;
 
 import dev.sypex08.visorholster.core.client.gui.HolsterSettingsScreen;
-import dev.sypex08.visorholster.core.client.input.HolsterEditInputListener;
+import dev.sypex08.visorholster.core.client.input.HolsterInputListener;
+import dev.sypex08.visorholster.core.client.input.action.HolsterInteractAction;
 import dev.sypex08.visorholster.core.client.settings.HolsterClientSettings;
 import dev.sypex08.visorholster.core.common.holster.HolsterState;
 import dev.sypex08.visorholster.core.common.network.HolsterChannel;
@@ -23,6 +24,8 @@ public class HolsterAddonClient implements VisorAddon {
 
         VisorHolster.init();
         HolsterClientSettings.load();
+        HolsterInteractAction.init();
+
     }
 
     @Override
@@ -30,7 +33,7 @@ public class HolsterAddonClient implements VisorAddon {
 
         VisorAPI.eventBus().registerListener(
                 this,
-                new HolsterEditInputListener()
+                new HolsterInputListener()
         );
 
         HolsterChannel.setClientStateHandler(payload -> {
@@ -59,6 +62,7 @@ public class HolsterAddonClient implements VisorAddon {
         });
 
         HolsterChannel.createChannel(this);
+
     }
 
     @Override

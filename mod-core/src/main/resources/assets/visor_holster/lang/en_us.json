@@ -17,5 +17,8 @@
   "visor_holster.settings.preview_on": "VR Preview: On",
   "visor_holster.settings.preview_off": "VR Preview: Off",
   "visor_holster.settings.reset_colors": "Reset Colors",
-  "visor_holster.settings.size": "Size: %s"
+  "visor_holster.settings.size": "Size: %s",
+  "visor_holster.settings.interact_mode_hint": "Button Mode: Button Press needed to interact\nTouch Mode: Interact on touch",
+  "visor_holster.settings.interact_mode_button": "Interaction Mode: Button",
+  "visor_holster.settings.interact_mode_touch": "Interaction Mode: Touch"
 }

@@ -146,10 +146,6 @@ public class HolsterManager {
     @SuppressWarnings("resource")
     public void interact(ServerPlayer player, boolean mainHand, int holsterSlot) {
 
-        if (!HolsterClientSettings.isEnabled()){
-            return;
-        }
-
         if (holsterSlot < 0
                 || holsterSlot >= SLOT_COUNT) {
             return;

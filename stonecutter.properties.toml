@@ -2,13 +2,13 @@
 # Every key of this file is also a ${...} placeholder in fabric.mod.json, META-INF/*.toml and pack.mcmeta
 mod_id = "visor_holster"
 mod_name = "VisorHolster"
-mod_version = "1.0.0"
+mod_version = "1.2.0"
 mod_group = "dev.sypex08.visorholster"
 mod_authors = "Sypex_08"
 mod_description = "Holsters for Visor"
 mod_license = "MIT"
 
-visor_version = "0.6.0"
+visor_version = "0.6.1"
 visor_version_range_fabric = ">=0.6.0-alpha.2"
 visor_version_range_forgelike = "[0.6.0-alpha.2,)"
 

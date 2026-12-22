@@ -1,6 +1,8 @@
 package dev.sypex08.visorholster.core.client.gui;
 
 import dev.sypex08.visorholster.core.client.gui.widgets.IntSlider;
+import dev.sypex08.visorholster.core.client.input.HolsterInputListener;
+import dev.sypex08.visorholster.core.client.input.action.HolsterInteractAction;
 import dev.sypex08.visorholster.core.client.settings.HolsterClientSettings;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.StringWidget;
@@ -62,6 +64,8 @@ public class HolsterSettingsScreen extends Screen {
     private void addHolsterSettings(int left, int right, int firstRow, int columnWidth) {
         addButton(enabledMessage(), left, firstRow, columnWidth, button -> {
             HolsterClientSettings.setEnabled(!HolsterClientSettings.isEnabled());
+            HolsterInputListener.clearTouchingSlots();
+
             button.setMessage(enabledMessage());
         });
 
@@ -99,6 +103,12 @@ public class HolsterSettingsScreen extends Screen {
                 HolsterClientSettings::setHolsterSize
         );
 
+        Button interactModeButton = addButton(interactionModeMessage(), right, thirdRow, columnWidth, button -> {
+            HolsterClientSettings.setButtonInteractMode(!HolsterClientSettings.isButtonInteractMode());
+            button.setMessage(interactionModeMessage());
+        });
+        interactModeButton.setTooltip(Tooltip.create(label("interact_mode_hint")));
+
         int fourthRow = thirdRow + ROW_STEP;
 
         addButton(label("reset_positions"), left, fourthRow, columnWidth, button -> {
@@ -108,6 +118,7 @@ public class HolsterSettingsScreen extends Screen {
 
         addButton(label("appearance"), right, fourthRow, columnWidth, button -> {
             appearanceOpen = true;
+            HolsterClientSettings.save();
             rebuildWidgets();
         });
 
@@ -146,6 +157,7 @@ public class HolsterSettingsScreen extends Screen {
         int thirdRow = secondRow + ROW_STEP;
         addButton(previewMessage(), left, thirdRow, columnWidth, button -> {
             HolsterClientSettings.setPreview(!HolsterClientSettings.isPreview());
+            button.setMessage(previewMessage());
         });
 
         addButton(label("reset_colors"), right, thirdRow, columnWidth, button -> {
@@ -191,6 +203,10 @@ public class HolsterSettingsScreen extends Screen {
 
     private static Component editModeMessage() {
         return label(HolsterClientSettings.isEditMode() ? "edit_mode_on" : "edit_mode_off");
+    }
+
+    private static Component interactionModeMessage(){
+        return label(HolsterClientSettings.isButtonInteractMode() ? "interact_mode_button" : "interact_mode_touch");
     }
 
     private static Component previewMessage() {

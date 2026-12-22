@@ -75,8 +75,6 @@ def main():
     token = os.environ.get("MODRINTH_TOKEN", "").strip()
     project_id = os.environ.get("MODRINTH_PROJECT_ID", "").strip()
     tag = os.environ.get("MODRINTH_RELEASE_TAG", "").strip() or os.environ.get("GITHUB_REF_NAME", "").strip()
-    repository = os.environ.get("GITHUB_REPOSITORY", "Sypex08/Visor-Holster")
-    server_url = os.environ.get("GITHUB_SERVER_URL", "https://github.com").rstrip("/")
 
     if not token:
         raise RuntimeError("Missing MODRINTH_TOKEN GitHub Actions secret.")
@@ -121,7 +119,13 @@ def main():
     )
     existing_numbers = {version.get("version_number") for version in versions}
 
-    release_url = f"{server_url}/{repository}/releases/tag/{urllib.parse.quote(tag, safe='')}"
+    notes_path = Path("release-notes") / f"{release_version}.md"
+    if not notes_path.is_file():
+        raise RuntimeError(f"Missing release notes: {notes_path}")
+    changelog = notes_path.read_text(encoding="utf-8").strip()
+    if not changelog:
+        raise RuntimeError(f"Release notes are empty: {notes_path}")
+
     version_type = "release"
     lowered_version = release_version.lower()
     if "alpha" in lowered_version:
@@ -136,12 +140,9 @@ def main():
 
         metadata = {
             "project_id": project_id,
-            "name": (
-                f"VisorHolster {release_version} - "
-                f"{LOADER_NAMES[loader]} - Minecraft {game_version}"
-            ),
+            "name": version_number,
             "version_number": version_number,
-            "changelog": f"See the release notes: {release_url}",
+            "changelog": changelog,
             "dependencies": [
                 {
                     "project_id": VISOR_PROJECT_ID,

@@ -3,6 +3,8 @@ package dev.sypex08.visorholster.core.client.render;
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.sypex08.visorholster.core.client.gui.HolsterSettingsScreen;
 import dev.sypex08.visorholster.core.client.input.HolsterEditController;
+import dev.sypex08.visorholster.core.client.input.HolsterInputListener;
+import dev.sypex08.visorholster.core.client.input.action.HolsterInteractAction;
 import dev.sypex08.visorholster.core.client.settings.HolsterClientSettings;
 import dev.sypex08.visorholster.core.common.holster.HolsterInteractionCheck;
 import dev.sypex08.visorholster.core.common.holster.HolsterLayout;
@@ -10,7 +12,6 @@ import dev.sypex08.visorholster.core.common.network.HolsterChannel;
 import dev.sypex08.visorholster.core.common.network.HolsterInteractionPayload;
 import dev.sypex08.visorholster.core.common.network.HolsterSyncRequestPayload;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.screens.PauseScreen;
 
 
 //? if >=26.1.2{
@@ -46,6 +47,8 @@ import org.vmstudio.visor.api.common.addon.VisorAddon;
 import org.vmstudio.visor.core.client.render.camera.VRCameraEntitySwap;
 import org.vmstudio.visor.core.client.render.helpers.RenderPoseHelper;
 
+import java.util.EnumSet;
+import java.util.Set;
 import java.util.UUID;
 
 
@@ -84,6 +87,7 @@ public class HolsterVRGameEffect extends org.vmstudio.visor.api.client.render.de
     public void render(@NotNull VRRenderPass vrRenderPass, @NotNull PoseStack poseStack, float partialTicks) {
 
         if (!HolsterClientSettings.isEnabled()){
+            HolsterInputListener.clearTouchingSlots();
             return;
         }
 
@@ -95,7 +99,9 @@ public class HolsterVRGameEffect extends org.vmstudio.visor.api.client.render.de
             wasTouching[0] = -1;
             wasTouching[1] = -1;
             editController.cancelAndSave();
+            HolsterInputListener.clearTouchingSlots();
             return;
+
         }
 
         //? if <1.21.9 {
@@ -117,6 +123,8 @@ public class HolsterVRGameEffect extends org.vmstudio.visor.api.client.render.de
             UUID playerId = minecraft.player.getUUID();
 
             if (!playerId.equals(syncedPlayer) || minecraft.level != syncedLevel) {
+                HolsterInputListener.clearTouchingSlots();
+
                 HolsterChannel.get().sendToServer(
                         new HolsterSyncRequestPayload()
                 );
@@ -128,6 +136,7 @@ public class HolsterVRGameEffect extends org.vmstudio.visor.api.client.render.de
                 editController.cancelAndSave();
                 holsterYawInitialized = false;
                 lookingDown = false;
+
             }
         } else {
             syncedPlayer = null;
@@ -137,6 +146,7 @@ public class HolsterVRGameEffect extends org.vmstudio.visor.api.client.render.de
             editController.cancelAndSave();
             holsterYawInitialized = false;
             lookingDown = false;
+            HolsterInputListener.clearTouchingSlots();
         }
 
         float headYaw = renderPose.getHmd().getYaw();
@@ -165,14 +175,19 @@ public class HolsterVRGameEffect extends org.vmstudio.visor.api.client.render.de
                         vrPlayer
                 );
 
+                HolsterInputListener.setTouchingSlot(hand, touchingSlot);
+
                 int handIndex = hand.ordinal();
                 boolean canInteract = !HolsterClientSettings.isEditMode()
                         && !minecraft.isPaused()
                         && !screenOpen;
 
-                if (canInteract
-                        && touchingSlot != -1
-                        && touchingSlot != wasTouching[handIndex]) {
+                if (HolsterClientSettings.isButtonInteractMode() || !canInteract) {
+                    wasTouching[handIndex] = -1;
+                    continue;
+                }
+
+                if (touchingSlot != -1 && touchingSlot != wasTouching[handIndex]) {
                     HolsterChannel.get().sendToServer(
                             new HolsterInteractionPayload(
                                     hand == HandType.MAIN,
@@ -182,6 +197,7 @@ public class HolsterVRGameEffect extends org.vmstudio.visor.api.client.render.de
                 }
 
                 wasTouching[handIndex] = touchingSlot;
+
             }
         }
 

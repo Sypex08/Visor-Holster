@@ -12,9 +12,7 @@ public class HolsterAddonServer implements VisorAddon {
 
     @Override
     public void onAddonLoad() {
-
         VisorHolster.init();
-
     }
 
     @Override
